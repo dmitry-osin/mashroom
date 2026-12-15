@@ -22,7 +22,7 @@ func _draw() -> void:
 
 	# Warm sunset tint creeping in toward the end of the round.
 	if game.state == game.State.PLAYING:
-		var elapsed: float = 1.0 - clampf(game.time_left / game.ROUND_SECONDS, 0.0, 1.0)
+		var elapsed: float = 1.0 - clampf(game.time_left / maxf(game.round_seconds, 1.0), 0.0, 1.0)
 		if elapsed > 0.55:
 			var t := (elapsed - 0.55) / 0.45
 			draw_rect(Rect2(0.0, 0.0, W, H), Color(1.0, 0.42, 0.16, 0.11 * t))
@@ -45,9 +45,10 @@ func _draw() -> void:
 	draw_string(font, Vector2(0.0, 68.0), "до заката", HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(0.85, 0.90, 0.78, 0.75))
 
 	# Friends rescued counter.
-	var friends_done: bool = game.total_friends > 0 and game.rescued_count >= game.total_friends
+	var goal_count: int = game.required_rescues()
+	var friends_done: bool = goal_count > 0 and game.rescued_count >= goal_count
 	var friends_col := Color("8fe08a") if friends_done else Color("ffd98a")
-	var friends_text := "СПАСЕНО: %d / %d" % [game.rescued_count, game.total_friends]
+	var friends_text := "СПАСЕНО: %d / %d" % [game.rescued_count, goal_count]
 	var fpill := Rect2(330.0, 22.0, 230.0, 38.0)
 	draw_rect(fpill, Color(friends_col.r, friends_col.g, friends_col.b, 0.14))
 	draw_rect(fpill, Color(friends_col.r, friends_col.g, friends_col.b, 0.55), false, 2.0)
@@ -55,7 +56,7 @@ func _draw() -> void:
 
 	# Rescue cooldown bar under the friends pill.
 	if game.rescue_cooldown > 0.001:
-		var cd_frac: float = 1.0 - clampf(game.rescue_cooldown / game.RESCUE_COOLDOWN, 0.0, 1.0)
+		var cd_frac: float = 1.0 - clampf(game.rescue_cooldown / maxf(game.rescue_cooldown_max, 0.01), 0.0, 1.0)
 		draw_rect(Rect2(330.0, 68.0, 230.0, 7.0), Color(0.0, 0.0, 0.0, 0.45))
 		draw_rect(Rect2(330.0, 68.0, 230.0 * cd_frac, 7.0), Color("9bd6ff"))
 
@@ -104,7 +105,7 @@ func _draw() -> void:
 		if spore_ready:
 			draw_string(font, Vector2(ab_rect.position.x, ab_rect.position.y + 38.0), "ПРОБЕЛ / Q — выпустить", HORIZONTAL_ALIGNMENT_CENTER, ab_rect.size.x, 12, Color(0.86, 0.92, 0.82, 0.78))
 		else:
-			var spore_frac: float = 1.0 - clampf(spore_cd / game.SPORE_COOLDOWN, 0.0, 1.0)
+			var spore_frac: float = 1.0 - clampf(spore_cd / maxf(game.spore_cooldown_max, 0.01), 0.0, 1.0)
 			draw_rect(Rect2(ab_rect.position.x + 16.0, ab_rect.position.y + 31.0, ab_rect.size.x - 32.0, 6.0), Color(0.0, 0.0, 0.0, 0.5))
 			draw_rect(Rect2(ab_rect.position.x + 16.0, ab_rect.position.y + 31.0, (ab_rect.size.x - 32.0) * spore_frac, 6.0), Color("9bd6ff"))
 
@@ -118,7 +119,7 @@ func _draw() -> void:
 			var ring_center: Vector2 = nb.position + Vector2(0.0, -74.0)
 			var progress: float = clampf(nb.rescue_progress, 0.0, 1.0)
 			var cd: float = game.rescue_cooldown
-			var cd_frac: float = clampf(1.0 - cd / game.RESCUE_COOLDOWN, 0.0, 1.0)
+			var cd_frac: float = clampf(1.0 - cd / maxf(game.rescue_cooldown_max, 0.01), 0.0, 1.0)
 			draw_circle(ring_center, 16.0, Color(0.05, 0.09, 0.07, 0.88))
 
 			var prompt_text := ""

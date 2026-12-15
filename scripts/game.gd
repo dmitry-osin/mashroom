@@ -4,15 +4,19 @@ extends Node2D
 
 enum State { MENU, PLAYING, PAUSED, WON, LOST }
 
-const ROUND_SECONDS := 180.0
+const GAMEPLAY_SETTINGS_PATH := "user://gameplay_settings.cfg"
+
+const DEFAULT_SPORE_COOLDOWN := 20.0
+const DEFAULT_RESCUE_COOLDOWN := 7.0
+const DEFAULT_SPORE_STUN := 7.0
+const DEFAULT_ROUND_SECONDS := 180.0
+const DEFAULT_TOTAL_MUSHROOMS := 12
+const DEFAULT_MIN_RESCUE_PERCENT := 100
+
 const SPAWN_POS := Vector2(640, 640)
 const RESCUE_TIME := 1.7
-const RESCUE_COOLDOWN := 7.0
 const INTERACT_RADIUS := 78.0
-const TOTAL_MUSHROOMS := 12
 const WILD_SPAWN_BOUNDS := Rect2(70.0, 118.0, 1140.0, 548.0)
-const SPORE_COOLDOWN := 20.0
-const SPORE_STUN_DURATION := 7.0
 const SPORE_RADIUS := 75.0
 const MushroomScript := preload("res://scripts/mushroom.gd")
 const GathererScript := preload("res://scripts/gatherer.gd")
@@ -73,8 +77,16 @@ const GATHERER_CONFIGS: Array = [
 	},
 ]
 
+# Configurable gameplay settings (persisted in user://gameplay_settings.cfg).
+var spore_cooldown_max := DEFAULT_SPORE_COOLDOWN
+var rescue_cooldown_max := DEFAULT_RESCUE_COOLDOWN
+var spore_stun_duration := DEFAULT_SPORE_STUN
+var round_seconds := DEFAULT_ROUND_SECONDS
+var total_mushrooms := DEFAULT_TOTAL_MUSHROOMS
+var min_rescue_percent := DEFAULT_MIN_RESCUE_PERCENT
+
 var state: State = State.MENU
-var time_left := ROUND_SECONDS
+var time_left := DEFAULT_ROUND_SECONDS
 var lose_reason := ""
 var max_suspicion := 0.0
 var max_grab := 0.0
@@ -90,7 +102,7 @@ var baskets: Array = []
 var wild_mushrooms: Array = []
 
 var rescued_count := 0
-var total_friends := TOTAL_MUSHROOMS
+var total_friends := DEFAULT_TOTAL_MUSHROOMS
 var rescue_cooldown := 0.0
 var spore_cooldown := 0.0
 var nearest_basket = null
@@ -107,6 +119,7 @@ var _noise_cd := 0.0
 
 func _ready() -> void:
 	_rng.randomize()
+	_load_settings()
 	forest = $Forest
 	hud = $HUD/HUDView
 	menu = $Menu/MenuView
@@ -115,6 +128,80 @@ func _ready() -> void:
 	menu.set_game(self)
 	_spawn_world()
 	go_to_menu()
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(GAMEPLAY_SETTINGS_PATH) != OK:
+		return
+	spore_cooldown_max = clampf(float(cfg.get_value("gameplay", "spore_cooldown_max", DEFAULT_SPORE_COOLDOWN)), 5.0, 60.0)
+	rescue_cooldown_max = clampf(float(cfg.get_value("gameplay", "rescue_cooldown_max", DEFAULT_RESCUE_COOLDOWN)), 1.0, 20.0)
+	spore_stun_duration = clampf(float(cfg.get_value("gameplay", "spore_stun_duration", DEFAULT_SPORE_STUN)), 1.0, 15.0)
+	round_seconds = clampf(float(cfg.get_value("gameplay", "round_seconds", DEFAULT_ROUND_SECONDS)), 30.0, 600.0)
+	total_mushrooms = clampi(int(cfg.get_value("gameplay", "total_mushrooms", DEFAULT_TOTAL_MUSHROOMS)), 1, 24)
+	min_rescue_percent = clampi(int(cfg.get_value("gameplay", "min_rescue_percent", DEFAULT_MIN_RESCUE_PERCENT)), 5, 100)
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("gameplay", "spore_cooldown_max", spore_cooldown_max)
+	cfg.set_value("gameplay", "rescue_cooldown_max", rescue_cooldown_max)
+	cfg.set_value("gameplay", "spore_stun_duration", spore_stun_duration)
+	cfg.set_value("gameplay", "round_seconds", round_seconds)
+	cfg.set_value("gameplay", "total_mushrooms", total_mushrooms)
+	cfg.set_value("gameplay", "min_rescue_percent", min_rescue_percent)
+	cfg.save(GAMEPLAY_SETTINGS_PATH)
+
+
+func get_gameplay_setting(prop: String) -> float:
+	match prop:
+		"spore_cooldown_max":
+			return spore_cooldown_max
+		"rescue_cooldown_max":
+			return rescue_cooldown_max
+		"spore_stun_duration":
+			return spore_stun_duration
+		"round_seconds":
+			return round_seconds
+		"total_mushrooms":
+			return float(total_mushrooms)
+		"min_rescue_percent":
+			return float(min_rescue_percent)
+	return 0.0
+
+
+func set_gameplay_setting(prop: String, value: float) -> void:
+	match prop:
+		"spore_cooldown_max":
+			spore_cooldown_max = clampf(value, 5.0, 60.0)
+		"rescue_cooldown_max":
+			rescue_cooldown_max = clampf(value, 1.0, 20.0)
+		"spore_stun_duration":
+			spore_stun_duration = clampf(value, 1.0, 15.0)
+		"round_seconds":
+			round_seconds = clampf(value, 30.0, 600.0)
+		"total_mushrooms":
+			total_mushrooms = clampi(int(round(value)), 1, 24)
+		"min_rescue_percent":
+			min_rescue_percent = clampi(int(round(value)), 5, 100)
+	_save_settings()
+
+
+func reset_gameplay_settings() -> void:
+	spore_cooldown_max = DEFAULT_SPORE_COOLDOWN
+	rescue_cooldown_max = DEFAULT_RESCUE_COOLDOWN
+	spore_stun_duration = DEFAULT_SPORE_STUN
+	round_seconds = DEFAULT_ROUND_SECONDS
+	total_mushrooms = DEFAULT_TOTAL_MUSHROOMS
+	min_rescue_percent = DEFAULT_MIN_RESCUE_PERCENT
+	_save_settings()
+
+
+func required_rescues() -> int:
+	if total_friends <= 0:
+		return 0
+	var req := int(ceil(float(total_friends) * float(min_rescue_percent) / 100.0))
+	return clampi(req, 1, total_friends)
 
 
 func _spawn_world() -> void:
@@ -161,7 +248,7 @@ func _spawn_world() -> void:
 		entities.add_child(g)
 		gatherers.append(g)
 
-	total_friends = TOTAL_MUSHROOMS
+	total_friends = total_mushrooms
 
 
 func _reset_entities() -> void:
@@ -171,7 +258,7 @@ func _reset_entities() -> void:
 		if b != null:
 			b.reset_basket()
 	rescued_count = 0
-	total_friends = TOTAL_MUSHROOMS
+	total_friends = total_mushrooms
 	rescue_cooldown = 0.0
 	spore_cooldown = 0.0
 	nearest_basket = null
@@ -187,7 +274,7 @@ func _reset_entities() -> void:
 func _begin_round() -> void:
 	_reset_entities()
 	state = State.PLAYING
-	time_left = ROUND_SECONDS
+	time_left = round_seconds
 	max_suspicion = 0.0
 	max_grab = 0.0
 	spotted_count = 0
@@ -232,7 +319,7 @@ func toggle_pause() -> void:
 func go_to_menu() -> void:
 	state = State.MENU
 	_reset_entities()
-	time_left = ROUND_SECONDS
+	time_left = round_seconds
 	max_suspicion = 0.0
 	max_grab = 0.0
 	spotted_count = 0
@@ -334,24 +421,24 @@ func _rescue_basket(b) -> void:
 		return
 	b.remove_mushroom()
 	rescued_count += 1
-	rescue_cooldown = RESCUE_COOLDOWN
+	rescue_cooldown = rescue_cooldown_max
 	nearest_basket = null
 	if audio != null:
 		audio.play("rescue", -3.0)
 	# The freed mushroom simply leaves the game — nothing is spawned back on the map.
-	var left := total_friends - rescued_count
+	var left := maxi(required_rescues() - rescued_count, 0)
 	toast_time = 2.4
 	if left > 0:
-		toast_text = "Грибок спасён! Осталось спасти: %d" % left
+		toast_text = "Грибок спасён! Осталось спасти до цели: %d" % left
 	else:
-		toast_text = "Все грибки спасены!"
-	if rescued_count >= total_friends:
+		toast_text = "Цель по спасению достигнута!"
+	if rescued_count >= required_rescues():
 		_finish_win()
 
 
 func _spawn_initial_wild_mushrooms() -> void:
 	_clear_wild_mushrooms()
-	for i in range(TOTAL_MUSHROOMS):
+	for i in range(total_mushrooms):
 		_spawn_wild_mushroom()
 
 
@@ -446,7 +533,7 @@ func _finish_win() -> void:
 	nearest_basket = null
 	if audio != null:
 		audio.play("win", -1.0)
-	var elapsed := int(round(maxf(0.0, ROUND_SECONDS - time_left)))
+	var elapsed := int(round(maxf(0.0, round_seconds - time_left)))
 	if hud != null:
 		hud.queue_redraw()
 	menu.show_mode("won", {
@@ -454,7 +541,8 @@ func _finish_win() -> void:
 		"spotted": spotted_count,
 		"rescued": rescued_count,
 		"total": total_friends,
-		"all_rescued": true,
+		"required": required_rescues(),
+		"all_rescued": rescued_count >= total_friends,
 	})
 
 
@@ -463,8 +551,11 @@ func _timeout_fail() -> void:
 		return
 	state = State.LOST
 	nearest_basket = null
-	var left := total_friends - rescued_count
-	lose_reason = "Закат наступил, а %d из %d грибков так и не были спасены." % [left, total_friends]
+	var need := required_rescues()
+	if need >= total_friends:
+		lose_reason = "Закат наступил, а %d из %d грибков так и не были спасены." % [total_friends - rescued_count, total_friends]
+	else:
+		lose_reason = "Закат наступил, а спасено только %d из %d грибков (нужно минимум %d)." % [rescued_count, total_friends, need]
 	max_suspicion = 0.0
 	if audio != null:
 		audio.play("fail", -2.0)
@@ -473,10 +564,11 @@ func _timeout_fail() -> void:
 	menu.show_mode("lost", {
 		"timeout": true,
 		"reason": lose_reason,
-		"seconds": int(ROUND_SECONDS),
+		"seconds": int(round_seconds),
 		"spotted": spotted_count,
 		"rescued": rescued_count,
 		"total": total_friends,
+		"required": need,
 	})
 
 
@@ -494,17 +586,18 @@ func lose(reason: String) -> void:
 	menu.show_mode("lost", {
 		"timeout": false,
 		"reason": reason,
-		"seconds": int(round(ROUND_SECONDS - time_left)),
+		"seconds": int(round(round_seconds - time_left)),
 		"spotted": spotted_count,
 		"rescued": rescued_count,
 		"total": total_friends,
+		"required": required_rescues(),
 	})
 
 
 func use_spore_ability() -> void:
 	if state != State.PLAYING or spore_cooldown > 0.0 or mushroom == null:
 		return
-	spore_cooldown = SPORE_COOLDOWN
+	spore_cooldown = spore_cooldown_max
 	var center: Vector2 = mushroom.position
 	_spawn_spore_cloud(center)
 	if audio != null:
@@ -523,9 +616,9 @@ func use_spore_ability() -> void:
 			best_rank = rank
 			target = g
 	if target != null:
-		target.stun(SPORE_STUN_DURATION)
+		target.stun(spore_stun_duration)
 		toast_time = 2.2
-		toast_text = "Дым из спор оглушил грибника на 7 сек!"
+		toast_text = "Дым из спор оглушил грибника на %d сек!" % int(round(spore_stun_duration))
 	else:
 		toast_time = 1.6
 		toast_text = "Дым из спор рассеялся..."

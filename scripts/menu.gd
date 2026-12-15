@@ -4,6 +4,15 @@ extends Control
 
 const BG_PATH := "res://assets/ui/menu_bg.svg"
 
+const SETTING_ROWS := [
+	{"prop": "spore_cooldown_max", "label": "Время отката дыма из спор", "min": 5.0, "max": 60.0, "step": 5.0, "fmt": "seconds"},
+	{"prop": "rescue_cooldown_max", "label": "Ожидание до следующего спасения", "min": 1.0, "max": 20.0, "step": 1.0, "fmt": "seconds"},
+	{"prop": "spore_stun_duration", "label": "Время оглушения от спор", "min": 1.0, "max": 15.0, "step": 1.0, "fmt": "seconds"},
+	{"prop": "round_seconds", "label": "Время раунда", "min": 30.0, "max": 600.0, "step": 15.0, "fmt": "time"},
+	{"prop": "total_mushrooms", "label": "Количество грибов", "min": 1.0, "max": 24.0, "step": 1.0, "fmt": "int"},
+	{"prop": "min_rescue_percent", "label": "Минимальный процент спасения", "min": 5.0, "max": 100.0, "step": 5.0, "fmt": "percent"},
+]
+
 var game
 
 var _bg: TextureRect
@@ -12,6 +21,7 @@ var _content: Control
 var _current_mode := "none"
 var _current_data: Dictionary = {}
 var _sound_buttons: Array[Button] = []
+var _settings_value_labels: Dictionary = {}
 
 
 func _ready() -> void:
@@ -71,6 +81,7 @@ func refresh_sound() -> void:
 
 func _clear_content() -> void:
 	_sound_buttons.clear()
+	_settings_value_labels.clear()
 	for c in _content.get_children():
 		_content.remove_child(c)
 		c.queue_free()
@@ -78,12 +89,15 @@ func _clear_content() -> void:
 
 func _rebuild() -> void:
 	_clear_content()
-	_bg.visible = _current_mode == "menu"
+	_bg.visible = _current_mode == "menu" or _current_mode == "settings"
 	_shade.visible = true
 	match _current_mode:
 		"menu":
 			_shade.color = Color(0.03, 0.06, 0.05, 0.20)
 			_build_menu()
+		"settings":
+			_shade.color = Color(0.03, 0.06, 0.05, 0.38)
+			_build_settings()
 		"pause":
 			_shade.color = Color(0.02, 0.05, 0.04, 0.66)
 			_build_pause()
@@ -99,9 +113,9 @@ func _sound_text() -> String:
 
 func _build_menu() -> void:
 	var box := VBoxContainer.new()
-	box.position = Vector2(86.0, 58.0)
+	box.position = Vector2(86.0, 42.0)
 	box.custom_minimum_size = Vector2(600.0, 0.0)
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 7)
 	_content.add_child(box)
 
 	var kicker := _make_label("МАЛЕНЬКИЙ МУХОМОР • БОЛЬШАЯ ОСТОРОЖНОСТЬ", 15, Color("f0c981"))
@@ -138,8 +152,12 @@ func _build_menu() -> void:
 	sound_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_sound_buttons.append(sound_btn)
 
+	var settings_btn := _make_button("НАСТРОЙКИ", false, func(): show_mode("settings"), 340.0, 19)
+	box.add_child(settings_btn)
+	settings_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
 	var gap2 := Control.new()
-	gap2.custom_minimum_size = Vector2(0.0, 6.0)
+	gap2.custom_minimum_size = Vector2(0.0, 4.0)
 	box.add_child(gap2)
 
 	var card := PanelContainer.new()
@@ -154,15 +172,129 @@ func _build_menu() -> void:
 	margin.add_theme_constant_override("margin_bottom", 13)
 	card.add_child(margin)
 
-	var controls := _make_label(
-		"WASD / стрелки — двигаться\nE (держать) — спасти грибок; передышка 7 сек\nПРОБЕЛ / Q — дым из спор: оглушает грибника на 7 сек (откат 20 сек)\nГрибники собирают дикие грибы в свои корзины — не попадись и ты!\nКусты прячут, но шорох слышат • P / Esc — пауза • M — звук",
-		15,
-		Color(0.88, 0.92, 0.82, 0.92)
-	)
+	var controls_text := "WASD / стрелки — двигаться\nE (держать) — спасти грибок; передышка %d сек\nПРОБЕЛ / Q — дым из спор: оглушает грибника на %d сек (откат %d сек)\nГрибники собирают дикие грибы в свои корзины — не попадись и ты!\nКусты прячут, но шорох слышат • P / Esc — пауза • M — звук" % [
+		int(round(game.rescue_cooldown_max)),
+		int(round(game.spore_stun_duration)),
+		int(round(game.spore_cooldown_max)),
+	]
+	var controls := _make_label(controls_text, 15, Color(0.88, 0.92, 0.82, 0.92))
 	controls.add_theme_constant_override("line_spacing", 4)
 	margin.add_child(controls)
 
 	play_btn.call_deferred("grab_focus")
+
+
+func _build_settings() -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(760.0, 0.0)
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.07, 0.11, 0.09, 0.97), Color(0.95, 0.78, 0.42, 0.78), 18, 3))
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 42)
+	margin.add_theme_constant_override("margin_right", 42)
+	margin.add_theme_constant_override("margin_top", 28)
+	margin.add_theme_constant_override("margin_bottom", 26)
+	panel.add_child(margin)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	margin.add_child(box)
+
+	var title := _make_label("НАСТРОЙКИ", 42, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER)
+	box.add_child(title)
+	var hint := _make_label("Изменения применяются к следующему раунду и сохраняются", 14, Color(0.85, 0.90, 0.78, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+	box.add_child(hint)
+	box.add_child(_make_spacer(4.0))
+
+	for row in SETTING_ROWS:
+		box.add_child(_build_setting_row(row))
+
+	box.add_child(_make_spacer(4.0))
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 14)
+	box.add_child(btn_row)
+
+	var reset_btn := _make_button("СБРОСИТЬ ПО УМОЛЧАНИЮ", false, func(): _on_reset_settings_pressed(), 310.0, 17)
+	btn_row.add_child(reset_btn)
+	var back_btn := _make_button("НАЗАД", true, func(): game.go_to_menu(), 190.0, 21)
+	btn_row.add_child(back_btn)
+	back_btn.call_deferred("grab_focus")
+
+
+func _build_setting_row(row: Dictionary) -> HBoxContainer:
+	var prop := str(row["prop"])
+	var min_v := float(row["min"])
+	var max_v := float(row["max"])
+	var step := float(row["step"])
+	var fmt := str(row["fmt"])
+
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	var label := _make_label(str(row["label"]), 18, Color("f4ecd8"))
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	line.add_child(label)
+
+	var minus_btn := _make_button("-", false, func(): _adjust_setting(prop, min_v, max_v, step, -1.0), 54.0, 21)
+	minus_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(minus_btn)
+
+	var value_label := _make_label("", 18, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER)
+	value_label.custom_minimum_size = Vector2(88.0, 0.0)
+	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	line.add_child(value_label)
+	_settings_value_labels[prop] = value_label
+
+	var plus_btn := _make_button("+", false, func(): _adjust_setting(prop, min_v, max_v, step, 1.0), 54.0, 21)
+	plus_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(plus_btn)
+
+	value_label.text = _format_setting_value(game.get_gameplay_setting(prop), fmt)
+	return line
+
+
+func _format_setting_value(value: float, fmt: String) -> String:
+	match fmt:
+		"time":
+			var secs := int(round(value))
+			return "%d:%02d" % [secs / 60, secs % 60]
+		"percent":
+			return "%d%%" % int(round(value))
+		"seconds":
+			return "%d с" % int(round(value))
+		_:
+			return "%d" % int(round(value))
+
+
+func _adjust_setting(prop: String, min_v: float, max_v: float, step: float, delta: float) -> void:
+	var current: float = game.get_gameplay_setting(prop)
+	var next_value: float = clampf(current + step * delta, min_v, max_v)
+	if prop == "total_mushrooms" or prop == "min_rescue_percent":
+		next_value = roundf(next_value)
+	game.set_gameplay_setting(prop, next_value)
+	_refresh_setting_values()
+
+
+func _refresh_setting_values() -> void:
+	for row in SETTING_ROWS:
+		var prop := str(row["prop"])
+		if _settings_value_labels.has(prop):
+			var lbl: Label = _settings_value_labels[prop]
+			if is_instance_valid(lbl):
+				lbl.text = _format_setting_value(game.get_gameplay_setting(prop), str(row["fmt"]))
+
+
+func _on_reset_settings_pressed() -> void:
+	game.reset_gameplay_settings()
+	_refresh_setting_values()
 
 
 func _build_pause() -> void:
@@ -190,6 +322,8 @@ func _build_end() -> void:
 	if won:
 		if bool(_current_data.get("all_rescued", true)):
 			title_text = "ВСЕ ГРИБКИ СПАСЕНЫ!"
+		else:
+			title_text = "ЦЕЛЬ ДОСТИГНУТА!"
 		title_col = Color("b8f08f")
 	elif timeout:
 		title_text = "ЗАКАТ НАСТУПИЛ"
@@ -210,7 +344,13 @@ func _build_end() -> void:
 
 	var subtitle_text: String
 	if won:
-		subtitle_text = "Ты вытащил все грибки из корзин и успел уйти от грибников до заката."
+		if bool(_current_data.get("all_rescued", true)):
+			subtitle_text = "Ты вытащил все грибки из корзин и успел уйти от грибников до заката."
+		else:
+			subtitle_text = "Ты спас %d из %d грибков — минимальная цель раунда выполнена." % [
+				int(_current_data.get("rescued", 0)),
+				int(_current_data.get("total", 0)),
+			]
 	else:
 		subtitle_text = str(_current_data.get("reason", "Грибник сорвал тебя в корзинку."))
 	var subtitle := _make_label(subtitle_text, 20, Color("f5ecd8"), HORIZONTAL_ALIGNMENT_CENTER)
@@ -221,7 +361,7 @@ func _build_end() -> void:
 	if not won:
 		var tip_text: String
 		if timeout:
-			tip_text = "Не сиди в укрытии слишком долго — успей спасти все грибки из корзин до заката. Помни про передышку 7 секунд."
+			tip_text = "Не сиди в укрытии слишком долго — успей спасти нужное количество грибков из корзин до заката. Помни про передышку между спасениями."
 		else:
 			tip_text = "Прячься в кустах, не шурши рядом с грибниками и меняй укрытие, если тебя ищут."
 		var tip := _make_label(tip_text, 15, Color(0.85, 0.90, 0.80, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
