@@ -3,6 +3,7 @@ extends Control
 ## (focusable, mouse-clickable buttons) over a vector backdrop illustration.
 
 const BG_PATH := "res://assets/ui/menu_bg.svg"
+const BG_WIDE_PATH := "res://assets/ui/menu_bg_wide.svg"
 
 const SETTING_ROWS := [
 	{"prop": "spore_cooldown_max", "label": "Время отката дыма из спор", "min": 5.0, "max": 60.0, "step": 5.0, "fmt": "seconds"},
@@ -16,6 +17,8 @@ const SETTING_ROWS := [
 var game
 
 var _bg: TextureRect
+var _bg_normal_tex: Texture2D
+var _bg_wide_tex: Texture2D
 var _shade: ColorRect
 var _content: Control
 var _current_mode := "none"
@@ -34,9 +37,13 @@ func _ready() -> void:
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if ResourceLoader.exists(BG_PATH):
-		_bg.texture = load(BG_PATH)
+		_bg_normal_tex = load(BG_PATH)
+	if ResourceLoader.exists(BG_WIDE_PATH):
+		_bg_wide_tex = load(BG_WIDE_PATH)
+	_bg.texture = _bg_normal_tex
 	add_child(_bg)
 	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	get_viewport().size_changed.connect(_update_bg_texture)
 
 	_shade = ColorRect.new()
 	_shade.name = "Shade"
@@ -87,8 +94,20 @@ func _clear_content() -> void:
 		c.queue_free()
 
 
+func _update_bg_texture() -> void:
+	if _bg == null:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var is_wide: bool = vp.x / maxf(vp.y, 1.0) >= 1.95
+	if is_wide and _bg_wide_tex != null:
+		_bg.texture = _bg_wide_tex
+	else:
+		_bg.texture = _bg_normal_tex
+
+
 func _rebuild() -> void:
 	_clear_content()
+	_update_bg_texture()
 	_bg.visible = _current_mode == "menu" or _current_mode == "settings"
 	_shade.visible = true
 	match _current_mode:

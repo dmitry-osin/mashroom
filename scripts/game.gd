@@ -133,8 +133,29 @@ func _ready() -> void:
 	touch.set_game(self)
 	touch_ui_active = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	touch.set_active(touch_ui_active)
+	RenderingServer.set_default_clear_color(Color("172b21"))
 	_spawn_world()
+	get_viewport().size_changed.connect(_update_world_layout)
+	_update_world_layout()
 	go_to_menu()
+
+
+func _update_world_layout() -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var offset := Vector2(
+		maxf(0.0, (vp.x - 1280.0) * 0.5),
+		maxf(0.0, (vp.y - 720.0) * 0.5)
+	)
+	if forest != null:
+		forest.position = offset
+		if forest.has_method("set_viewport_background"):
+			forest.set_viewport_background(vp)
+	if entities != null:
+		entities.position = offset
+	if hud != null:
+		hud.queue_redraw()
+	if touch != null:
+		touch.queue_redraw()
 
 
 func set_touch_ui_active(value: bool) -> void:
@@ -396,6 +417,7 @@ func _process(delta: float) -> void:
 		time_left = maxf(0.0, time_left - delta)
 		rescue_cooldown = maxf(0.0, rescue_cooldown - delta)
 		spore_cooldown = maxf(0.0, spore_cooldown - delta)
+		_update_spore_clouds()
 		var alert := 0.0
 		var grab := 0.0
 		for g in gatherers:
@@ -616,30 +638,11 @@ func use_spore_ability() -> void:
 	if state != State.PLAYING or spore_cooldown > 0.0 or mushroom == null:
 		return
 	spore_cooldown = spore_cooldown_max
-	var center: Vector2 = mushroom.position
-	_spawn_spore_cloud(center)
+	_spawn_spore_cloud(mushroom.position)
 	if audio != null:
 		audio.play("spore", -3.0)
-	# Stun one picker inside the cloud: a chasing picker has priority, then the nearest one.
-	var target = null
-	var best_rank := INF
-	for g in gatherers:
-		if g.state == "STUNNED":
-			continue
-		var d: float = g.position.distance_to(center)
-		if d > SPORE_RADIUS:
-			continue
-		var rank: float = d + (0.0 if g.state == "CHASE" else 1000.0)
-		if rank < best_rank:
-			best_rank = rank
-			target = g
-	if target != null:
-		target.stun(spore_stun_duration)
-		toast_time = 2.2
-		toast_text = "Дым из спор оглушил грибника на %d сек!" % int(round(spore_stun_duration))
-	else:
-		toast_time = 1.6
-		toast_text = "Дым из спор рассеялся..."
+	toast_time = 1.8
+	toast_text = "Дым из спор висит в воздухе 3 сек!"
 
 
 func _spawn_spore_cloud(pos: Vector2) -> void:
@@ -647,8 +650,27 @@ func _spawn_spore_cloud(pos: Vector2) -> void:
 		return
 	var cloud = SmokeCloudScript.new()
 	cloud.name = "SporeSmoke"
-	cloud.position = pos + Vector2(0.0, -26.0)
+	cloud.position = pos
 	entities.add_child(cloud)
+
+
+func _update_spore_clouds() -> void:
+	# Any picker passing through a lingering cloud gets stunned once per cloud.
+	var stun_secs := int(round(spore_stun_duration))
+	for cloud in get_tree().get_nodes_in_group("spore_clouds"):
+		if cloud == null or not is_instance_valid(cloud) or not cloud.active:
+			continue
+		var center: Vector2 = cloud.position
+		for g in gatherers:
+			if g.state == "STUNNED":
+				continue
+			if cloud.stunned_ids.has(g.get_instance_id()):
+				continue
+			if g.position.distance_to(center) <= SPORE_RADIUS:
+				cloud.stunned_ids[g.get_instance_id()] = true
+				g.stun(spore_stun_duration)
+				toast_time = 2.2
+				toast_text = "Дым из спор оглушил грибника на %d сек!" % stun_secs
 
 
 func on_gatherer_suspicious(_g) -> void:

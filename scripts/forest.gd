@@ -35,6 +35,7 @@ const TREE_TEXTURES := {
 
 var _time := 0.0
 var _fireflies: Array = []
+var _bg_sprite: Sprite2D = null
 
 
 func _ready() -> void:
@@ -51,7 +52,9 @@ func _build_visuals() -> void:
 		bg.position = WORLD_SIZE * 0.5
 		bg.scale = Vector2(WORLD_SIZE.x / float(bg_tex.get_width()), WORLD_SIZE.y / float(bg_tex.get_height()))
 		bg.z_index = -10
+		bg.top_level = true
 		add_child(bg)
+		_bg_sprite = bg
 	else:
 		var fallback := ColorRect.new()
 		fallback.color = Color("1d3327")
@@ -124,6 +127,16 @@ func _process(delta: float) -> void:
 		var pulse := 0.55 + 0.45 * sin(_time * 2.1 + phase)
 		node.modulate = Color(1.0, 1.0, 0.85, 0.25 + 0.65 * pulse)
 		node.scale = Vector2.ONE * (float(f["scale"]) * (0.85 + 0.25 * pulse))
+
+
+func set_viewport_background(viewport_size: Vector2) -> void:
+	if _bg_sprite == null or _bg_sprite.texture == null:
+		return
+	_bg_sprite.global_position = viewport_size * 0.5
+	_bg_sprite.scale = Vector2(
+		viewport_size.x / float(_bg_sprite.texture.get_width()),
+		viewport_size.y / float(_bg_sprite.texture.get_height())
+	)
 
 
 func get_trees() -> Array:

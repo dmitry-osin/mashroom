@@ -703,12 +703,12 @@ def ground() -> str:
 """
 
 
-def menu_bg() -> str:
+def menu_bg(width: int = 1280) -> str:
     # Atmospheric twilight forest illustration with the little mushroom as the hero.
     rnd = random.Random(77)
     fireflies = []
-    for _ in range(38):
-        x = rnd.uniform(40, 1240)
+    for _ in range(int(round(38 * width / 1280.0))):
+        x = rnd.uniform(40, width - 40)
         y = rnd.uniform(80, 620)
         r = rnd.uniform(2.0, 5.5)
         op = rnd.uniform(0.35, 0.95)
@@ -717,22 +717,26 @@ def menu_bg() -> str:
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#fff7b8" opacity="{op:.2f}"/>'
         )
     tree_row1 = []
-    for i in range(10):
-        x = 40 + i * 138 + rnd.uniform(-18, 18)
+    count1 = int(round(width / 138.0)) + 1
+    span1 = float(width) / float(max(1, count1 - 1))
+    for i in range(count1):
+        x = i * span1 + rnd.uniform(-18, 18)
         h = rnd.uniform(180, 280)
         tree_row1.append(
             f'<path d="M{x:.0f} 520 L{x-38:.0f} 520 L{x:.0f} {520-h:.0f} L{x+38:.0f} 520 Z" fill="#132b2d" opacity="0.85"/>'
         )
     tree_row2 = []
-    for i in range(13):
-        x = -20 + i * 108 + rnd.uniform(-16, 16)
+    count2 = int(round(width / 108.0)) + 2
+    span2 = float(width) / float(max(1, count2 - 2))
+    for i in range(count2):
+        x = -20 + i * span2 + rnd.uniform(-16, 16)
         h = rnd.uniform(140, 230)
         tree_row2.append(
             f'<path d="M{x:.0f} 560 L{x-32:.0f} 560 L{x:.0f} {560-h:.0f} L{x+32:.0f} 560 Z" fill="#0d2022" opacity="0.9"/>'
         )
     grass = []
-    for _ in range(90):
-        x = rnd.uniform(0, 1280)
+    for _ in range(int(round(90 * width / 1280.0))):
+        x = rnd.uniform(0, width)
         y = rnd.uniform(590, 720)
         h = rnd.uniform(8, 22)
         col = rnd.choice(["#1f4a33", "#27583b", "#173b29"])
@@ -740,8 +744,10 @@ def menu_bg() -> str:
             f'<path d="M{x:.0f} {y:.0f} q{-h*0.2:.0f} {-h*0.6:.0f} {-h*0.45:.0f} {-h:.0f} M{x:.0f} {y:.0f} q0 {-h*0.7:.0f} {h*0.1:.0f} {-h*1.15:.0f} M{x:.0f} {y:.0f} q{h*0.2:.0f} {-h*0.5:.0f} {h*0.5:.0f} {-h*0.9:.0f}" fill="none" stroke="{col}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>'
         )
 
+    sun_x = int(round(width * 0.7266))
+    bush_x = width - 520
     return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="720" viewBox="0 0 {width} 720">
   <defs>
     <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0" stop-color="#2c2748"/>
@@ -784,22 +790,22 @@ def menu_bg() -> str:
     </linearGradient>
   </defs>
 
-  <rect width="1280" height="720" fill="url(#sky)"/>
-  <circle cx="930" cy="300" r="310" fill="url(#sunGlow)"/>
-  <circle cx="930" cy="300" r="92" fill="#ffe8a3" opacity="0.95"/>
+  <rect width="{width}" height="720" fill="url(#sky)"/>
+  <circle cx="{sun_x}" cy="300" r="310" fill="url(#sunGlow)"/>
+  <circle cx="{sun_x}" cy="300" r="92" fill="#ffe8a3" opacity="0.95"/>
 
   <!-- Distant hills -->
-  <path d="M0 470 Q220 380 440 450 Q650 390 880 460 Q1090 400 1280 470 L1280 720 L0 720 Z" fill="#1c3a36" opacity="0.9"/>
+  <path d="M0 470 Q{width*0.17:.0f} 380 {width*0.34:.0f} 450 Q{width*0.51:.0f} 390 {width*0.69:.0f} 460 Q{width*0.85:.0f} 400 {width} 470 L{width} 720 L0 720 Z" fill="#1c3a36" opacity="0.9"/>
   {''.join(tree_row1)}
-  <path d="M0 565 Q260 500 520 560 Q820 500 1080 560 Q1180 540 1280 560 L1280 720 L0 720 Z" fill="#173128"/>
+  <path d="M0 565 Q{width*0.2:.0f} 500 {width*0.41:.0f} 560 Q{width*0.64:.0f} 500 {width*0.84:.0f} 560 Q{width*0.92:.0f} 540 {width} 560 L{width} 720 L0 720 Z" fill="#173128"/>
   {''.join(tree_row2)}
 
   <!-- Ground -->
-  <path d="M0 575 Q300 540 640 565 Q980 590 1280 550 L1280 720 L0 720 Z" fill="url(#groundGrad)"/>
+  <path d="M0 575 Q{width*0.23:.0f} 540 {width*0.5:.0f} 565 Q{width*0.77:.0f} 590 {width} 550 L{width} 720 L0 720 Z" fill="url(#groundGrad)"/>
   {''.join(grass)}
 
   <!-- Big foreground bush and the hero mushroom, right of center -->
-  <g transform="translate(760 360) scale(1.05)">
+  <g transform="translate({bush_x} 360) scale(1.05)">
     <ellipse cx="190" cy="250" rx="230" ry="110" fill="#000000" opacity="0.35"/>
     <circle cx="185" cy="175" r="175" fill="#173b25"/>
     <circle cx="65" cy="200" r="105" fill="#1e4a2e"/>
@@ -834,9 +840,9 @@ def menu_bg() -> str:
   </g>
 
   <!-- Foreground framing -->
-  <rect width="1280" height="720" fill="url(#leftShade)"/>
+  <rect width="{width}" height="720" fill="url(#leftShade)"/>
   {''.join(fireflies)}
-  <path d="M0 690 Q320 650 640 685 Q980 720 1280 670 L1280 720 L0 720 Z" fill="#0a1d15" opacity="0.92"/>
+  <path d="M0 690 Q{width*0.25:.0f} 650 {width*0.5:.0f} 685 Q{width*0.75:.0f} 720 {width} 670 L{width} 720 L0 720 Z" fill="#0a1d15" opacity="0.92"/>
 </svg>
 """
 
@@ -859,7 +865,8 @@ def main() -> None:
     save("spore_smoke.svg", spore_smoke())
     save("forest_ground.svg", ground())
     (ROOT / "assets" / "ui").mkdir(parents=True, exist_ok=True)
-    (ROOT / "assets" / "ui" / "menu_bg.svg").write_text(menu_bg().strip() + "\n", encoding="utf-8")
+    (ROOT / "assets" / "ui" / "menu_bg.svg").write_text(menu_bg(1280).strip() + "\n", encoding="utf-8")
+    (ROOT / "assets" / "ui" / "menu_bg_wide.svg").write_text(menu_bg(1600).strip() + "\n", encoding="utf-8")
     save(
         "picker_mashik.svg",
         picker("mashik", "#5f2d4a", "#8f4b6f", "#b86f93", "#2f6b3f", "#4e9a5a", "#86c98c", "mashik"),
