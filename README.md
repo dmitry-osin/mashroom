@@ -13,8 +13,25 @@ required number of mushrooms before sunset.
 
 ---
 
+## Screenshots
+
+| Main menu | Settings |
+|---|---|
+| ![MashRoom main menu](docs/screenshots/main-menu.png) | ![Settings screen](docs/screenshots/settings.png) |
+
+| Gameplay — pickers collecting wild mushrooms | Hiding in a bush while pickers take tea breaks |
+|---|---|
+| ![Gameplay](docs/screenshots/gameplay.png) | ![Hiding in a bush](docs/screenshots/hiding-in-bush.png) |
+
+| Spore smoke ability stunning a picker | Android touch controls (1600×720 wide layout) |
+|---|---|
+| ![Spore smoke ability](docs/screenshots/spore-smoke.png) | ![Android touch controls](docs/screenshots/android-touch-controls.png) |
+
+---
+
 ## Table of Contents
 
+- [Screenshots](#screenshots)
 - [Gameplay Overview](#gameplay-overview)
 - [Characters](#characters)
 - [Controls](#controls)
@@ -322,6 +339,8 @@ mashroom/
 │  ├─ sprites/                   # Gameplay SVG sprites and import metadata
 │  ├─ audio/                     # Synthesized WAV sound effects and ambience
 │  └─ ui/                        # Menu backgrounds, splash, launcher icon PNG/SVG files
+├─ docs/
+│  └─ screenshots/               # In-game screenshots embedded in this README
 ├─ tools/
 │  ├─ make_sprites.py            # Generates all SVG sprites, backgrounds, icon layers
 │  ├─ make_audio.py              # Generates all WAV effects and ambience
