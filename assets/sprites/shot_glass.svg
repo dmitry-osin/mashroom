@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <defs>
+    <linearGradient id="shotGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.88"/>
+      <stop offset="0.5" stop-color="#dff2fc" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#9fd0e6" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="shotDrink" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset="0.45" stop-color="#f0b13f"/>
+      <stop offset="1" stop-color="#c47a24"/>
+    </linearGradient>
+    <radialGradient id="shotGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe08a" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ffe08a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="40" cy="40" r="34" fill="url(#shotGlow)"/>
+  <!-- conical shot glass -->
+  <path d="M24 19 L56 19 L48 56 Q40 64 32 56 Z" fill="url(#shotGlass)" stroke="#e8f5fc" stroke-width="3" stroke-linejoin="round"/>
+  <!-- amber drink inside -->
+  <path d="M28 32 L52 32 L46 54 Q40 60 34 54 Z" fill="url(#shotDrink)" opacity="0.95"/>
+  <path d="M30 33 L34 52" fill="none" stroke="#fff2b0" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <!-- glass highlight -->
+  <path d="M29 22 L31 39" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>
+  <!-- rim -->
+  <ellipse cx="40" cy="19" rx="16" ry="4.5" fill="#e8f5fc" fill-opacity="0.45" stroke="#ffffff" stroke-width="2.4"/>
+  <!-- stem and base -->
+  <path d="M37 60 L43 60 L43 69 L37 69 Z" fill="#d6eaf5" opacity="0.7"/>
+  <ellipse cx="40" cy="72" rx="18" ry="5" fill="#d6eaf5" fill-opacity="0.6" stroke="#ffffff" stroke-width="2"/>
+  <!-- sparkles -->
+  <path d="M63 27 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#fff2a8"/>
+  <path d="M16 39 l1.4 3.4 l3.4 1.4 l-3.4 1.4 l-1.4 3.4 l-1.4 -3.4 l-3.4 -1.4 l3.4 -1.4 Z" fill="#fff2a8" opacity="0.82"/>
+</svg>

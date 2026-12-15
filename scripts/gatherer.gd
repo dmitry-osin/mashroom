@@ -61,6 +61,7 @@ var collect_time_left := 0.0
 var tea_breaks_left := 0
 var tea_cooldown := 0.0
 var tea_time_left := 0.0
+var drink_alcohol_next := false
 var stun_time_left := 0.0
 
 var _sprite: Sprite2D
@@ -166,6 +167,7 @@ func reset_state() -> void:
 	tea_breaks_left = randi_range(1, 2)
 	tea_cooldown = randf_range(8.0, 24.0)
 	tea_time_left = 0.0
+	drink_alcohol_next = false
 	stun_time_left = 0.0
 	_anim_time = 0.0
 	if _cup_icon != null:
@@ -289,6 +291,10 @@ func _physics_process(delta: float) -> void:
 				moving = false
 				look_pause = 0.0
 				wild_target = null
+				if _cup_icon != null:
+					# Alternate between a cup of tea and a shot glass from break to break.
+					_cup_icon.texture = load("res://assets/sprites/shot_glass.svg") if drink_alcohol_next else load("res://assets/sprites/tea_cup.svg")
+				drink_alcohol_next = not drink_alcohol_next
 		if state == "PATROL":
 			if look_pause <= 0.0:
 				var found = _find_visible_wild_mushroom()
