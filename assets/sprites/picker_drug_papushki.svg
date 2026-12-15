@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="160" viewBox="0 0 140 160">
+  <defs>
+    <linearGradient id="coat_drug_papushki" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#b85a51"/>
+      <stop offset="0.45" stop-color="#8f3f3a"/>
+      <stop offset="1" stop-color="#642925"/>
+    </linearGradient>
+    <linearGradient id="accent_drug_papushki" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#67a676"/>
+      <stop offset="0.5" stop-color="#3f7a52"/>
+      <stop offset="1" stop-color="#28573a"/>
+    </linearGradient>
+    <radialGradient id="skin_drug_papushki" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#ffe1bc"/>
+      <stop offset="0.7" stop-color="#f0c79b"/>
+      <stop offset="1" stop-color="#d8a878"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="72" cy="144" rx="43" ry="15" fill="#000000" opacity="0.30"/>
+
+  <!-- Shoes -->
+  <ellipse cx="57" cy="136" rx="12" ry="8" fill="#3a3733"/>
+  <ellipse cx="83" cy="136" rx="12" ry="8" fill="#3a3733"/>
+
+  <!-- Basket with a tiny mushroom already inside -->
+  <ellipse cx="105" cy="112" rx="23" ry="27" fill="#a9743e"/>
+  <ellipse cx="105" cy="112" rx="15" ry="19" fill="#7c5229"/>
+  <path d="M91 102 Q105 118 119 102" fill="none" stroke="#c79358" stroke-width="2.5" opacity="0.7"/>
+  <path d="M88 95 Q105 68 122 95" fill="none" stroke="#6a4422" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="101" cy="95" rx="11" ry="6.5" fill="#d73c32"/>
+  <ellipse cx="101" cy="89" rx="10" ry="5" fill="#e3564a"/>
+  <ellipse cx="103" cy="100" rx="4" ry="8" fill="#f4e5c5"/>
+  <circle cx="97" cy="92" r="1.6" fill="#fff8ea"/>
+  <circle cx="104" cy="88" r="1.4" fill="#fff8ea"/>
+
+  <!-- Coat -->
+  <ellipse cx="70" cy="99" rx="34" ry="44" fill="url(#coat_drug_papushki)"/>
+  <path d="M42 92 Q36 112 46 128 Q50 114 48 96 Z" fill="#642925" opacity="0.75"/>
+  <ellipse cx="55" cy="92" rx="10" ry="23" fill="#ffffff" opacity="0.10" transform="rotate(10 55 92)"/>
+  <path d="M70 60 L62 78 L70 86 L78 78 Z" fill="#3f7a52" opacity="0.9"/>
+  <circle cx="70" cy="102" r="3" fill="#67a676" opacity="0.85"/>
+  <circle cx="70" cy="116" r="3" fill="#67a676" opacity="0.85"/>
+  <ellipse cx="34" cy="101" rx="10" ry="21" fill="url(#coat_drug_papushki)" transform="rotate(18 34 101)"/>
+  <ellipse cx="38" cy="120" rx="8" ry="9" fill="url(#skin_drug_papushki)"/>
+  <ellipse cx="101" cy="94" rx="9" ry="19" fill="url(#coat_drug_papushki)" transform="rotate(-16 101 94)"/>
+
+  <!-- Head -->
+  <ellipse cx="70" cy="66" rx="23" ry="25" fill="url(#skin_drug_papushki)"/>
+  <ellipse cx="56" cy="79" rx="5" ry="3.5" fill="#ff9b9b" opacity="0.5"/>
+  <ellipse cx="84" cy="79" rx="5" ry="3.5" fill="#ff9b9b" opacity="0.5"/>
+  <circle cx="62" cy="68" r="3.2" fill="#2b2420"/>
+  <circle cx="78" cy="68" r="3.2" fill="#2b2420"/>
+  <circle cx="61" cy="67" r="1.1" fill="#ffffff" opacity="0.9"/>
+  <circle cx="77" cy="67" r="1.1" fill="#ffffff" opacity="0.9"/>
+  
+  <path d="M44 52 Q50 33 70 33 Q90 33 96 52 Z" fill="#3f7a52"/>
+  <path d="M62 52 Q76 44 97 53 Q82 60 64 57 Z" fill="#28573a"/>
+  <circle cx="70" cy="34" r="3.5" fill="#67a676"/>
+  <circle cx="58" cy="75" r="1.4" fill="#b97a5a"/>
+  <circle cx="63" cy="78" r="1.4" fill="#b97a5a"/>
+  <circle cx="77" cy="78" r="1.4" fill="#b97a5a"/>
+  <circle cx="82" cy="75" r="1.4" fill="#b97a5a"/>
+  <path d="M64 86 Q70 91 76 86" fill="none" stroke="#8a5543" stroke-width="2.5" stroke-linecap="round"/>
+
+</svg>

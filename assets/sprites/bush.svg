@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="hole" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#06160c" stop-opacity="0.94"/>
+      <stop offset="0.62" stop-color="#0a2113" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#153823" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="leafA" cx="35%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#4f9457"/>
+      <stop offset="0.55" stop-color="#33703f"/>
+      <stop offset="1" stop-color="#1c462a"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="107" cy="126" rx="82" ry="54" fill="#000000" opacity="0.24"/>
+  <circle cx="100" cy="101" r="72" fill="#14301f"/>
+  <circle cx="138.8" cy="108.7" r="33" fill="#234c2b"/><circle cx="125.5" cy="126.9" r="33" fill="#2b5c34"/><circle cx="102.6" cy="134.9" r="33" fill="#2a5a33"/><circle cx="78.6" cy="129.6" r="33" fill="#24522f"/><circle cx="62.8" cy="112.9" r="33" fill="#234c2b"/><circle cx="61.2" cy="91.3" r="33" fill="#2b5c34"/><circle cx="74.5" cy="73.1" r="33" fill="#2a5a33"/><circle cx="97.4" cy="65.1" r="33" fill="#24522f"/><circle cx="121.4" cy="70.4" r="33" fill="#234c2b"/><circle cx="137.2" cy="87.1" r="33" fill="#2b5c34"/>
+  <circle cx="128.3" cy="80.9" r="21" fill="#3c7641"/><circle cx="124.1" cy="111.7" r="21" fill="#3c7641"/><circle cx="92.8" cy="123.8" r="21" fill="#3c7641"/><circle cx="65.7" cy="105.1" r="21" fill="#3c7641"/><circle cx="69.9" cy="74.3" r="21" fill="#3c7641"/><circle cx="101.2" cy="62.2" r="21" fill="#3c7641"/>
+  <circle cx="100" cy="97" r="43" fill="url(#leafA)" opacity="0.75"/>
+  <circle cx="100" cy="106" r="39" fill="url(#hole)"/>
+  <ellipse cx="100" cy="85" rx="27" ry="11" fill="#5ea267" opacity="0.35"/>
+  <circle cx="64" cy="86" r="4.5" fill="#e35a4a"/>
+  <circle cx="63" cy="84.5" r="1.5" fill="#ffb3a6"/>
+  <circle cx="74" cy="74" r="3.5" fill="#f07a58"/>
+  <circle cx="135" cy="112" r="4.2" fill="#e35a4a"/>
+  <circle cx="133.5" cy="110.5" r="1.4" fill="#ffb3a6"/>
+</svg>

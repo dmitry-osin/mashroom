@@ -1,0 +1,370 @@
+extends Control
+## Title screen, pause menu and win/lose overlays built from real Control nodes
+## (focusable, mouse-clickable buttons) over a vector backdrop illustration.
+
+const BG_PATH := "res://assets/ui/menu_bg.svg"
+
+var game
+
+var _bg: TextureRect
+var _shade: ColorRect
+var _content: Control
+var _current_mode := "none"
+var _current_data: Dictionary = {}
+var _sound_buttons: Array[Button] = []
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_bg = TextureRect.new()
+	_bg.name = "Background"
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(BG_PATH):
+		_bg.texture = load(BG_PATH)
+	add_child(_bg)
+	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_shade = ColorRect.new()
+	_shade.name = "Shade"
+	_shade.color = Color(0.02, 0.05, 0.04, 0.25)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shade)
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_content = Control.new()
+	_content.name = "Content"
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_content)
+	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	hide_all()
+
+
+func set_game(g) -> void:
+	game = g
+
+
+func hide_all() -> void:
+	_current_mode = "none"
+	visible = false
+	_bg.visible = false
+	_shade.visible = false
+	_clear_content()
+
+
+func show_mode(mode: String, data: Dictionary = {}) -> void:
+	_current_mode = mode
+	_current_data = data.duplicate()
+	visible = true
+	_rebuild()
+
+
+func refresh_sound() -> void:
+	for b in _sound_buttons:
+		if is_instance_valid(b):
+			b.text = _sound_text()
+
+
+func _clear_content() -> void:
+	_sound_buttons.clear()
+	for c in _content.get_children():
+		_content.remove_child(c)
+		c.queue_free()
+
+
+func _rebuild() -> void:
+	_clear_content()
+	_bg.visible = _current_mode == "menu"
+	_shade.visible = true
+	match _current_mode:
+		"menu":
+			_shade.color = Color(0.03, 0.06, 0.05, 0.20)
+			_build_menu()
+		"pause":
+			_shade.color = Color(0.02, 0.05, 0.04, 0.66)
+			_build_pause()
+		"won", "lost":
+			_shade.color = Color(0.02, 0.05, 0.04, 0.68)
+			_build_end()
+
+
+func _sound_text() -> String:
+	var on: bool = game == null or game.audio == null or game.audio.enabled
+	return "ЗВУК: ВКЛЮЧЁН" if on else "ЗВУК: ВЫКЛЮЧЕН"
+
+
+func _build_menu() -> void:
+	var box := VBoxContainer.new()
+	box.position = Vector2(86.0, 58.0)
+	box.custom_minimum_size = Vector2(600.0, 0.0)
+	box.add_theme_constant_override("separation", 8)
+	_content.add_child(box)
+
+	var kicker := _make_label("МАЛЕНЬКИЙ МУХОМОР • БОЛЬШАЯ ОСТОРОЖНОСТЬ", 15, Color("f0c981"))
+	box.add_child(kicker)
+
+	var title := _make_label("MashRoom", 82, Color("ffe9bd"))
+	title.add_theme_constant_override("outline_size", 14)
+	title.add_theme_color_override("font_outline_color", Color(0.03, 0.10, 0.07, 0.92))
+	title.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
+	title.add_theme_constant_override("shadow_offset_x", 4)
+	title.add_theme_constant_override("shadow_offset_y", 6)
+	box.add_child(title)
+
+	var title_sub := _make_label("Грибной хоррор", 34, Color("f0c981"))
+	title_sub.add_theme_constant_override("outline_size", 8)
+	title_sub.add_theme_color_override("font_outline_color", Color(0.05, 0.13, 0.09, 0.9))
+	box.add_child(title_sub)
+
+	var subtitle := _make_label("Ты — маленький мухомор. Спаси все грибки из корзин и не попадись грибникам до заката.", 19, Color("f4ecd8"))
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.custom_minimum_size = Vector2(540.0, 0.0)
+	box.add_child(subtitle)
+
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0.0, 10.0)
+	box.add_child(gap)
+
+	var play_btn := _make_button("ИГРАТЬ", true, func(): game.start_game(), 340.0, 25)
+	box.add_child(play_btn)
+	play_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+	var sound_btn := _make_button(_sound_text(), false, func(): game.toggle_sound(), 340.0, 19)
+	box.add_child(sound_btn)
+	sound_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_sound_buttons.append(sound_btn)
+
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(0.0, 6.0)
+	box.add_child(gap2)
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.11, 0.08, 0.82), Color(0.95, 0.78, 0.42, 0.32), 12))
+	card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.add_child(card)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 13)
+	margin.add_theme_constant_override("margin_bottom", 13)
+	card.add_child(margin)
+
+	var controls := _make_label(
+		"WASD / стрелки — двигаться\nE (держать) — спасти грибок; передышка 7 сек\nПРОБЕЛ / Q — дым из спор: оглушает грибника на 7 сек (откат 20 сек)\nГрибники собирают дикие грибы в свои корзины — не попадись и ты!\nКусты прячут, но шорох слышат • P / Esc — пауза • M — звук",
+		15,
+		Color(0.88, 0.92, 0.82, 0.92)
+	)
+	controls.add_theme_constant_override("line_spacing", 4)
+	margin.add_child(controls)
+
+	play_btn.call_deferred("grab_focus")
+
+
+func _build_pause() -> void:
+	var box := _build_center_card(Color(0.95, 0.78, 0.42, 0.7), 520.0)
+	var title := _make_label("ПАУЗА", 46, Color("ffe9bd"), HORIZONTAL_ALIGNMENT_CENTER)
+	box.add_child(title)
+	var left := int(ceil(maxf(game.time_left, 0.0))) if game != null else 0
+	var subtitle := _make_label("До заката осталось: %d сек" % left, 19, Color(0.90, 0.93, 0.84, 0.9), HORIZONTAL_ALIGNMENT_CENTER)
+	box.add_child(subtitle)
+	box.add_child(_make_spacer(8.0))
+
+	var resume_btn := _add_centered_button(box, "ПРОДОЛЖИТЬ", true, func(): game.resume_game())
+	_add_centered_button(box, "НАЧАТЬ ЗАНОВО", false, func(): game.restart_game())
+	var sound_btn := _add_centered_button(box, _sound_text(), false, func(): game.toggle_sound())
+	_sound_buttons.append(sound_btn)
+	_add_centered_button(box, "В МЕНЮ", false, func(): game.go_to_menu())
+	resume_btn.call_deferred("grab_focus")
+
+
+func _build_end() -> void:
+	var won: bool = _current_mode == "won"
+	var timeout: bool = bool(_current_data.get("timeout", false))
+	var title_text := "ЗАКАТ! ТЫ СПАСЁН"
+	var title_col := Color("b8f08f")
+	if won:
+		if bool(_current_data.get("all_rescued", true)):
+			title_text = "ВСЕ ГРИБКИ СПАСЕНЫ!"
+		title_col = Color("b8f08f")
+	elif timeout:
+		title_text = "ЗАКАТ НАСТУПИЛ"
+		title_col = Color("ffb347")
+	else:
+		title_text = "ТЕБЯ СОРВАЛИ!"
+		title_col = Color("ff6b5e")
+	var border := Color(0.95, 0.78, 0.42, 0.82) if (won or timeout) else Color(1.0, 0.36, 0.30, 0.85)
+	var box := _build_center_card(border, 600.0)
+
+	var title := _make_label(
+		title_text,
+		38 if won else 42,
+		title_col,
+		HORIZONTAL_ALIGNMENT_CENTER
+	)
+	box.add_child(title)
+
+	var subtitle_text: String
+	if won:
+		subtitle_text = "Ты вытащил все грибки из корзин и успел уйти от грибников до заката."
+	else:
+		subtitle_text = str(_current_data.get("reason", "Грибник сорвал тебя в корзинку."))
+	var subtitle := _make_label(subtitle_text, 20, Color("f5ecd8"), HORIZONTAL_ALIGNMENT_CENTER)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.custom_minimum_size = Vector2(480.0, 0.0)
+	box.add_child(subtitle)
+
+	if not won:
+		var tip_text: String
+		if timeout:
+			tip_text = "Не сиди в укрытии слишком долго — успей спасти все грибки из корзин до заката. Помни про передышку 7 секунд."
+		else:
+			tip_text = "Прячься в кустах, не шурши рядом с грибниками и меняй укрытие, если тебя ищут."
+		var tip := _make_label(tip_text, 15, Color(0.85, 0.90, 0.80, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
+		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tip.custom_minimum_size = Vector2(490.0, 0.0)
+		box.add_child(tip)
+
+	box.add_child(_make_spacer(4.0))
+	var stats := _make_label(
+		"Спасено: %d/%d      Замечен: %d раз      Время: %d сек" % [
+			int(_current_data.get("rescued", 0)),
+			int(_current_data.get("total", 3)),
+			int(_current_data.get("spotted", 0)),
+			int(_current_data.get("seconds", 0)),
+		],
+		16,
+		Color(0.85, 0.90, 0.78, 0.78),
+		HORIZONTAL_ALIGNMENT_CENTER
+	)
+	box.add_child(stats)
+	box.add_child(_make_spacer(4.0))
+
+	var again_btn := _add_centered_button(box, "СЫГРАТЬ ЕЩЁ", true, func(): game.restart_game())
+	var sound_btn := _add_centered_button(box, _sound_text(), false, func(): game.toggle_sound())
+	_sound_buttons.append(sound_btn)
+	_add_centered_button(box, "В МЕНЮ", false, func(): game.go_to_menu())
+	again_btn.call_deferred("grab_focus")
+
+
+func _build_center_card(border: Color, width: float) -> VBoxContainer:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(width, 0.0)
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.07, 0.11, 0.09, 0.96), border, 18, 3))
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 42)
+	margin.add_theme_constant_override("margin_right", 42)
+	margin.add_theme_constant_override("margin_top", 34)
+	margin.add_theme_constant_override("margin_bottom", 34)
+	panel.add_child(margin)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	margin.add_child(box)
+	return box
+
+
+func _make_spacer(height: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0.0, height)
+	return c
+
+
+func _add_centered_button(parent: VBoxContainer, text: String, primary: bool, callback: Callable) -> Button:
+	var b := _make_button(text, primary, callback, 340.0, 21)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	parent.add_child(b)
+	return b
+
+
+func _make_label(text: String, size: int, color: Color, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = align
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _panel_style(bg: Color, border: Color, radius: int, border_width: int = 2) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_width)
+	sb.set_corner_radius_all(radius)
+	return sb
+
+
+func _button_style(bg: Color, border: Color, border_width: int = 2) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_width)
+	sb.set_corner_radius_all(12)
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	return sb
+
+
+func _make_button(text: String, primary: bool, callback: Callable, width: float = 320.0, font_size: int = 21) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(width, 54.0)
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", font_size)
+
+	var normal_bg: Color
+	var hover_bg: Color
+	var pressed_bg: Color
+	var border: Color
+	var font_col: Color
+	if primary:
+		normal_bg = Color("e0a63e")
+		hover_bg = Color("f4c15c")
+		pressed_bg = Color("c48a2d")
+		border = Color("ffe6a8")
+		font_col = Color("231a0c")
+	else:
+		normal_bg = Color(0.06, 0.14, 0.10, 0.86)
+		hover_bg = Color(0.10, 0.22, 0.16, 0.94)
+		pressed_bg = Color(0.04, 0.10, 0.07, 0.96)
+		border = Color(0.95, 0.78, 0.42, 0.42)
+		font_col = Color("f4ecd8")
+
+	b.add_theme_stylebox_override("normal", _button_style(normal_bg, border, 2))
+	b.add_theme_stylebox_override("hover", _button_style(hover_bg, border.lightened(0.15), 2))
+	b.add_theme_stylebox_override("pressed", _button_style(pressed_bg, border, 2))
+	b.add_theme_stylebox_override("disabled", _button_style(normal_bg.darkened(0.3), border.darkened(0.4), 2))
+	var focus_style := _button_style(Color(0, 0, 0, 0), Color("fff4cf"), 3)
+	focus_style.set_corner_radius_all(14)
+	focus_style.set_expand_margin_all(3.0)
+	b.add_theme_stylebox_override("focus", focus_style)
+
+	b.add_theme_color_override("font_color", font_col)
+	b.add_theme_color_override("font_hover_color", font_col.lightened(0.12) if not primary else Color("1a1207"))
+	b.add_theme_color_override("font_pressed_color", font_col.darkened(0.1) if primary else Color("ffe9bd"))
+	b.add_theme_color_override("font_focus_color", font_col)
+	b.add_theme_color_override("font_hover_pressed_color", font_col)
+
+	b.pressed.connect(func(): _activate(callback))
+	return b
+
+
+func _activate(callback: Callable) -> void:
+	if game != null and game.audio != null and game.audio.enabled and callback.get_method() != "toggle_sound":
+		game.audio.play("click", -5.0)
+	callback.call()
