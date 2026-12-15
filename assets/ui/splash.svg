@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#171a36"/>
+      <stop offset="0.28" stop-color="#512c4c"/>
+      <stop offset="0.52" stop-color="#ad4a4e"/>
+      <stop offset="0.72" stop-color="#e88f58"/>
+      <stop offset="0.88" stop-color="#f6bd76"/>
+      <stop offset="1" stop-color="#243c2c"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff6ce" stop-opacity="1"/>
+      <stop offset="0.14" stop-color="#ffe293" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#ffab62" stop-opacity="0.46"/>
+      <stop offset="0.72" stop-color="#ff7f55" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#254a34"/>
+      <stop offset="1" stop-color="#0b2017"/>
+    </linearGradient>
+    <radialGradient id="bushGrad" cx="34%" cy="26%" r="80%">
+      <stop offset="0" stop-color="#4f9457"/>
+      <stop offset="0.55" stop-color="#2f6b3b"/>
+      <stop offset="1" stop-color="#123120"/>
+    </radialGradient>
+    <radialGradient id="capGrad" cx="34%" cy="22%" r="84%">
+      <stop offset="0" stop-color="#f86b5c"/>
+      <stop offset="0.42" stop-color="#de3d33"/>
+      <stop offset="0.82" stop-color="#b52a2a"/>
+      <stop offset="1" stop-color="#8c1e22"/>
+    </radialGradient>
+    <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0" stop-color="#dfc79f"/>
+      <stop offset="0.32" stop-color="#fff8e8"/>
+      <stop offset="0.7" stop-color="#f4e5c6"/>
+      <stop offset="1" stop-color="#d4bc92"/>
+    </linearGradient>
+    <linearGradient id="skirtGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#fff9ea"/>
+      <stop offset="1" stop-color="#e3cda6"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="72%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#020a12" stop-opacity="0.55"/>
+    </radialGradient>
+  </defs>
+
+  <!-- twilight sky and sunset sun -->
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <circle cx="920" cy="330" r="330" fill="url(#sunGlow)"/>
+  <circle cx="920" cy="330" r="86" fill="#ffe9a8" opacity="0.96"/>
+
+  <!-- distant hills -->
+  <path d="M0 500 Q210 410 430 470 Q640 415 860 480 Q1090 425 1280 490 L1280 720 L0 720 Z" fill="#1e3838" opacity="0.92"/>
+
+  <!-- layered forest silhouettes -->
+  <g fill="#152d2f" opacity="0.9">
+    <path d="M40 540 L110 350 L180 540 Z"/>
+    <path d="M170 545 L245 330 L320 545 Z"/>
+    <path d="M310 540 L370 390 L430 540 Z"/>
+    <path d="M460 535 L525 370 L590 535 Z"/>
+    <path d="M610 535 L675 385 L740 535 Z"/>
+    <path d="M770 530 L830 360 L890 530 Z"/>
+    <path d="M910 535 L980 340 L1050 535 Z"/>
+    <path d="M1050 540 L1120 355 L1190 540 Z"/>
+    <path d="M1180 545 L1235 400 L1290 545 Z"/>
+  </g>
+  <g fill="#0c2224" opacity="0.94">
+    <path d="M-20 590 L55 420 L130 590 Z"/>
+    <path d="M95 595 L165 445 L235 595 Z"/>
+    <path d="M205 590 L275 455 L345 590 Z"/>
+    <path d="M375 585 L440 460 L505 585 Z"/>
+    <path d="M540 585 L600 450 L660 585 Z"/>
+    <path d="M700 585 L765 450 L830 585 Z"/>
+    <path d="M865 585 L930 465 L995 585 Z"/>
+    <path d="M1020 590 L1095 450 L1170 590 Z"/>
+    <path d="M1160 590 L1235 445 L1310 590 Z"/>
+  </g>
+
+  <!-- forest floor -->
+  <path d="M0 585 Q320 548 640 568 Q960 592 1280 552 L1280 720 L0 720 Z" fill="url(#groundGrad)"/>
+
+  <!-- soft mist -->
+  <ellipse cx="640" cy="575" rx="640" ry="60" fill="#b7d3a0" opacity="0.06"/>
+
+  <!-- side bushes framing the clearing -->
+  <g transform="translate(70 370)">
+    <ellipse cx="120" cy="240" rx="220" ry="78" fill="#000000" opacity="0.32"/>
+    <circle cx="35" cy="190" r="110" fill="url(#bushGrad)"/>
+    <circle cx="160" cy="150" r="118" fill="url(#bushGrad)"/>
+    <circle cx="110" cy="220" r="100" fill="#1d492d"/>
+    <circle cx="45" cy="112" r="72" fill="url(#bushGrad)"/>
+    <circle cx="220" cy="212" r="82" fill="url(#bushGrad)"/>
+    <circle cx="76" cy="168" r="4.5" fill="#e35a4a"/>
+    <circle cx="176" cy="104" r="4" fill="#f07a58"/>
+    <circle cx="204" cy="236" r="4.2" fill="#e35a4a"/>
+  </g>
+  <g transform="translate(950 390)">
+    <ellipse cx="130" cy="225" rx="220" ry="76" fill="#000000" opacity="0.32"/>
+    <circle cx="40" cy="190" r="108" fill="url(#bushGrad)"/>
+    <circle cx="170" cy="150" r="118" fill="url(#bushGrad)"/>
+    <circle cx="112" cy="224" r="98" fill="#1d492d"/>
+    <circle cx="54" cy="108" r="72" fill="url(#bushGrad)"/>
+    <circle cx="230" cy="214" r="80" fill="url(#bushGrad)"/>
+    <circle cx="86" cy="164" r="4.5" fill="#e35a4a"/>
+    <circle cx="190" cy="110" r="4" fill="#f07a58"/>
+    <circle cx="214" cy="238" r="4.2" fill="#e35a4a"/>
+  </g>
+
+  <!-- grass tufts -->
+  <g fill="none" stroke="#1d4a31" stroke-width="4" stroke-linecap="round" opacity="0.85">
+    <path d="M280 654 q-8 -20 -20 -30 M280 654 q0 -24 4 -40 M280 654 q12 -18 22 -26"/>
+    <path d="M380 670 q-8 -18 -18 -26 M380 670 q2 -22 8 -36 M380 670 q14 -16 24 -22"/>
+    <path d="M548 662 q-8 -18 -18 -26 M548 662 q2 -22 8 -36 M548 662 q14 -16 24 -22"/>
+    <path d="M760 660 q-8 -18 -18 -26 M760 660 q2 -22 8 -36 M760 660 q14 -16 24 -22"/>
+    <path d="M900 668 q-8 -20 -20 -30 M900 668 q0 -24 4 -40 M900 668 q12 -18 22 -26"/>
+    <path d="M1040 650 q-8 -18 -18 -26 M1040 650 q2 -22 8 -36 M1040 650 q14 -16 24 -22"/>
+  </g>
+
+  <!-- little wild mushrooms in the glade -->
+  <g transform="translate(385 602)">
+    <ellipse cx="0" cy="11" rx="24" ry="7" fill="#000000" opacity="0.28"/>
+    <ellipse cx="0" cy="9" rx="6" ry="11" fill="#f4e5c5"/>
+    <ellipse cx="0" cy="-3" rx="21" ry="14" fill="#d97732"/>
+    <ellipse cx="-9" cy="-7" rx="5" ry="3.4" fill="#fff4dc"/>
+    <ellipse cx="4" cy="-10" rx="5.5" ry="3.6" fill="#fff4dc"/>
+  </g>
+  <g transform="translate(838 625)">
+    <ellipse cx="0" cy="11" rx="21" ry="6" fill="#000000" opacity="0.28"/>
+    <ellipse cx="0" cy="8" rx="5" ry="9" fill="#f4e5c5"/>
+    <ellipse cx="0" cy="-2" rx="18" ry="12" fill="#d97732"/>
+    <ellipse cx="-7" cy="-6" rx="4.4" ry="3" fill="#fff4dc"/>
+    <ellipse cx="4" cy="-8" rx="4.6" ry="3" fill="#fff4dc"/>
+  </g>
+  <g transform="translate(1010 644)">
+    <ellipse cx="0" cy="9" rx="18" ry="5" fill="#000000" opacity="0.28"/>
+    <ellipse cx="0" cy="7" rx="4.5" ry="8" fill="#f4e5c5"/>
+    <ellipse cx="0" cy="-2" rx="16" ry="11" fill="#d97732"/>
+    <ellipse cx="-6" cy="-5" rx="4" ry="2.6" fill="#fff4dc"/>
+    <ellipse cx="4" cy="-7" rx="4" ry="2.6" fill="#fff4dc"/>
+  </g>
+
+  <!-- hero fly agaric -->
+  <g transform="translate(640 648)">
+    <ellipse cx="8" cy="-12" rx="162" ry="42" fill="#000000" opacity="0.36"/>
+
+    <!-- boots -->
+    <ellipse cx="-46" cy="-24" rx="40" ry="20" fill="#f0d9b4"/>
+    <ellipse cx="54" cy="-24" rx="40" ry="20" fill="#e5cda6"/>
+
+    <!-- stem -->
+    <path d="M-68 -54 Q-88 -154 -52 -214 Q0 -252 52 -214 Q88 -154 68 -54 Q0 -20 -68 -54 Z" fill="url(#stemGrad)"/>
+    <ellipse cx="-36" cy="-152" rx="13" ry="43" fill="#ffffff" opacity="0.38" transform="rotate(7 -36 -152)"/>
+
+    <!-- skirt -->
+    <ellipse cx="0" cy="-112" rx="96" ry="26" fill="url(#skirtGrad)"/>
+    <path d="M-92 -108 Q0 -82 92 -108" fill="none" stroke="#c7ab7e" stroke-width="5" opacity="0.7"/>
+
+    <!-- cap underside and dome -->
+    <ellipse cx="0" cy="-148" rx="168" ry="48" fill="#9c1f21"/>
+    <ellipse cx="0" cy="-151" rx="148" ry="31" fill="#741619" opacity="0.55"/>
+    <path d="M-170 -148 C-170 -274 -100 -346 0 -346 C100 -346 170 -274 170 -148 C116 -120 -116 -120 -170 -148 Z" fill="url(#capGrad)"/>
+    <path d="M-136 -202 Q-116 -280 -48 -314" fill="none" stroke="#ffb3a6" stroke-width="16" stroke-linecap="round" opacity="0.42"/>
+
+    <!-- white cap spots -->
+    <ellipse cx="-78" cy="-242" rx="28" ry="22" fill="#fff8ea" transform="rotate(-18 -78 -242)"/>
+    <ellipse cx="4" cy="-280" rx="35" ry="26" fill="#fff8ea" transform="rotate(8 4 -280)"/>
+    <ellipse cx="82" cy="-238" rx="27" ry="20" fill="#fff8ea" transform="rotate(20 82 -238)"/>
+    <ellipse cx="118" cy="-186" rx="15" ry="11" fill="#fff8ea"/>
+    <ellipse cx="-38" cy="-178" rx="22" ry="15" fill="#fff8ea" transform="rotate(-6 -38 -178)"/>
+    <ellipse cx="34" cy="-188" rx="18" ry="13" fill="#fff8ea" transform="rotate(10 34 -188)"/>
+    <ellipse cx="-132" cy="-188" rx="13" ry="9.5" fill="#fff8ea"/>
+
+    <!-- face -->
+    <ellipse cx="-48" cy="-76" rx="18" ry="12" fill="#ff8a8a" opacity="0.6"/>
+    <ellipse cx="48" cy="-76" rx="18" ry="12" fill="#ff8a8a" opacity="0.6"/>
+    <ellipse cx="-24" cy="-110" rx="14" ry="16" fill="#2b2420"/>
+    <ellipse cx="24" cy="-110" rx="14" ry="16" fill="#2b2420"/>
+    <circle cx="-28" cy="-116" r="4.8" fill="#ffffff" opacity="0.92"/>
+    <circle cx="20" cy="-116" r="4.8" fill="#ffffff" opacity="0.92"/>
+    <path d="M-12 -78 Q0 -66 12 -78" fill="none" stroke="#6b4034" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- grass and leaves at the base -->
+    <path d="M-104 -10 Q-70 -40 -22 -24 Q-50 2 -104 -10 Z" fill="#3f7d4e"/>
+    <path d="M104 -10 Q70 -40 22 -24 Q50 2 104 -10 Z" fill="#4c8f58"/>
+    <path d="M-132 6 Q-104 -18 -72 -8 Q-94 10 -132 6 Z" fill="#2f6a40"/>
+    <path d="M132 6 Q104 -18 72 -8 Q94 10 132 6 Z" fill="#2f6a40"/>
+  </g>
+
+  <!-- fireflies -->
+  <g>
+    <circle cx="300" cy="270" r="8" fill="#ffe680" opacity="0.16"/><circle cx="300" cy="270" r="2.6" fill="#fff8b8"/>
+    <circle cx="470" cy="180" r="7" fill="#ffe680" opacity="0.15"/><circle cx="470" cy="180" r="2.2" fill="#fff8b8"/>
+    <circle cx="804" cy="160" r="8" fill="#ffe680" opacity="0.16"/><circle cx="804" cy="160" r="2.4" fill="#fff8b8"/>
+    <circle cx="1080" cy="250" r="9" fill="#ffe680" opacity="0.16"/><circle cx="1080" cy="250" r="2.7" fill="#fff8b8"/>
+    <circle cx="350" cy="470" r="7" fill="#ffe680" opacity="0.16"/><circle cx="350" cy="470" r="2.2" fill="#fff6b0"/>
+    <circle cx="870" cy="490" r="8" fill="#ffe680" opacity="0.16"/><circle cx="870" cy="490" r="2.4" fill="#fff6b0"/>
+    <circle cx="1160" cy="410" r="7" fill="#ffe680" opacity="0.15"/><circle cx="1160" cy="410" r="2.1" fill="#fff6b0"/>
+    <circle cx="180" cy="520" r="8" fill="#ffe680" opacity="0.15"/><circle cx="180" cy="520" r="2.3" fill="#fff6b0"/>
+    <circle cx="600" cy="120" r="6" fill="#ffe680" opacity="0.14"/><circle cx="600" cy="120" r="1.9" fill="#fff8b8"/>
+  </g>
+
+  <!-- framing vignette and bottom foreground -->
+  <rect width="1280" height="720" fill="url(#vignette)"/>
+  <path d="M0 696 Q320 662 640 690 Q960 718 1280 676 L1280 720 L0 720 Z" fill="#081911" opacity="0.95"/>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#ffe6a0" stop-opacity="0.35"/>
+      <stop offset="0.6" stop-color="#ffd27a" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cap" cx="34%" cy="22%" r="84%">
+      <stop offset="0" stop-color="#f86b5c"/>
+      <stop offset="0.42" stop-color="#de3d33"/>
+      <stop offset="0.82" stop-color="#b52a2a"/>
+      <stop offset="1" stop-color="#8c1e22"/>
+    </radialGradient>
+    <linearGradient id="stem" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0" stop-color="#dfc79f"/>
+      <stop offset="0.32" stop-color="#fff8e8"/>
+      <stop offset="0.7" stop-color="#f4e5c6"/>
+      <stop offset="1" stop-color="#d4bc92"/>
+    </linearGradient>
+    <linearGradient id="skirt" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#fff9ea"/>
+      <stop offset="1" stop-color="#e3cda6"/>
+    </linearGradient>
+    <linearGradient id="shoe" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#f5e2bf"/>
+      <stop offset="1" stop-color="#cbae82"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#5fa267"/>
+      <stop offset="1" stop-color="#235432"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="216" cy="216" r="200" fill="url(#glow)"/>
+
+  <!-- Mushroom centered inside Android adaptive-icon safe zone -->
+  <g transform="translate(216 212) scale(0.66) translate(-256 -265)">
+    <ellipse cx="260" cy="432" rx="128" ry="34" fill="#000000" opacity="0.3"/>
+    <ellipse cx="212" cy="414" rx="38" ry="20" fill="url(#shoe)"/>
+    <ellipse cx="300" cy="414" rx="38" ry="20" fill="url(#shoe)"/>
+    <path d="M207 390 Q190 305 220 248 Q256 216 292 248 Q322 305 305 390 Q256 420 207 390 Z" fill="url(#stem)"/>
+    <ellipse cx="226" cy="304" rx="14" ry="46" fill="#ffffff" opacity="0.4" transform="rotate(7 226 304)"/>
+    <ellipse cx="256" cy="340" rx="90" ry="26" fill="url(#skirt)"/>
+    <path d="M169 343 Q256 374 343 343" fill="none" stroke="#c9ae83" stroke-width="5" opacity="0.75"/>
+    <ellipse cx="256" cy="300" rx="154" ry="47" fill="#9c1f21"/>
+    <ellipse cx="256" cy="297" rx="138" ry="31" fill="#741619" opacity="0.55"/>
+    <path d="M102 300 C102 174 168 102 256 102 C344 102 410 174 410 300 C362 326 150 326 102 300 Z" fill="url(#cap)"/>
+    <path d="M137 248 Q155 172 214 141" fill="none" stroke="#ffb3a6" stroke-width="15" stroke-linecap="round" opacity="0.42"/>
+    <ellipse cx="186" cy="214" rx="27" ry="21" fill="#fff8ea" transform="rotate(-18 186 214)"/>
+    <ellipse cx="261" cy="182" rx="33" ry="24" fill="#fff8ea" transform="rotate(8 261 182)"/>
+    <ellipse cx="334" cy="219" rx="24" ry="18" fill="#fff8ea" transform="rotate(20 334 219)"/>
+    <ellipse cx="367" cy="265" rx="14" ry="10" fill="#fff8ea"/>
+    <ellipse cx="222" cy="271" rx="20" ry="14" fill="#fff8ea" transform="rotate(-6 222 271)"/>
+    <ellipse cx="289" cy="259" rx="17" ry="12" fill="#fff8ea" transform="rotate(10 289 259)"/>
+    <ellipse cx="145" cy="260" rx="12" ry="9" fill="#fff8ea"/>
+    <ellipse cx="214" cy="364" rx="17" ry="11" fill="#ff8a8a" opacity="0.58"/>
+    <ellipse cx="298" cy="364" rx="17" ry="11" fill="#ff8a8a" opacity="0.58"/>
+    <ellipse cx="238" cy="338" rx="13" ry="15" fill="#2b2420"/>
+    <ellipse cx="274" cy="338" rx="13" ry="15" fill="#2b2420"/>
+    <circle cx="234" cy="332" r="4.6" fill="#ffffff" opacity="0.92"/>
+    <circle cx="270" cy="332" r="4.6" fill="#ffffff" opacity="0.92"/>
+    <path d="M247 366 Q256 377 265 366" fill="none" stroke="#6b4034" stroke-width="6" stroke-linecap="round"/>
+    <path d="M186 428 Q212 402 248 414 Q224 440 186 428 Z" fill="url(#leaf)" opacity="0.95"/>
+    <path d="M326 428 Q300 402 264 414 Q288 440 326 428 Z" fill="url(#leaf)" opacity="0.95"/>
+    <circle cx="196" cy="424" r="6" fill="#e35a4a"/>
+    <circle cx="314" cy="423" r="5.5" fill="#f07a58"/>
+  </g>
+</svg>

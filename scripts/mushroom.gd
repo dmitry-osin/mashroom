@@ -16,6 +16,7 @@ var in_bush := false
 var facing := 1.0
 var bob_time := 0.0
 var is_moving := false
+var touch_move := Vector2.ZERO
 
 var _body: Sprite2D
 var _cover: Sprite2D
@@ -46,6 +47,7 @@ func reset_to(pos: Vector2) -> void:
 	_was_in_bush = false
 	is_moving = false
 	bob_time = 0.0
+	touch_move = Vector2.ZERO
 	_noise_timer = 0.0
 	modulate.a = 1.0
 	if _body != null:
@@ -62,7 +64,7 @@ func _physics_process(delta: float) -> void:
 		_refresh_visuals(delta)
 		return
 
-	var dir := Vector2.ZERO
+	var dir := touch_move
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		dir.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):

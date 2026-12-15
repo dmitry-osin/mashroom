@@ -91,23 +91,24 @@ func _draw() -> void:
 			alert_col = Color("ff4b3e")
 		draw_rect(Rect2(1004.0, 68.0, 240.0 * alert, 7.0), alert_col)
 
-	# Rescue prompt near a trapped friend's basket (with 10s cooldown between rescues).
+	# Rescue prompt near a trapped friend's basket (with cooldown between rescues).
 	if game.state == game.State.PLAYING:
-		# Spore-smoke ability indicator (bottom-left).
-		var spore_cd: float = game.spore_cooldown
-		var spore_ready: bool = spore_cd <= 0.001
-		var ability_col := Color("9be08a") if spore_ready else Color("9bd6ff")
-		var ab_rect := Rect2(24.0, 630.0, 248.0, 44.0)
-		draw_rect(ab_rect, Color(0.05, 0.09, 0.07, 0.90))
-		draw_rect(ab_rect, Color(ability_col.r, ability_col.g, ability_col.b, 0.65), false, 2.0)
-		var ab_title := "ДЫМ ИЗ СПОР: ГОТОВ" if spore_ready else "ДЫМ ИЗ СПОР: %d с" % int(ceil(spore_cd))
-		draw_string(font, Vector2(ab_rect.position.x, ab_rect.position.y + 21.0), ab_title, HORIZONTAL_ALIGNMENT_CENTER, ab_rect.size.x, 16, ability_col)
-		if spore_ready:
-			draw_string(font, Vector2(ab_rect.position.x, ab_rect.position.y + 38.0), "ПРОБЕЛ / Q — выпустить", HORIZONTAL_ALIGNMENT_CENTER, ab_rect.size.x, 12, Color(0.86, 0.92, 0.82, 0.78))
-		else:
-			var spore_frac: float = 1.0 - clampf(spore_cd / maxf(game.spore_cooldown_max, 0.01), 0.0, 1.0)
-			draw_rect(Rect2(ab_rect.position.x + 16.0, ab_rect.position.y + 31.0, ab_rect.size.x - 32.0, 6.0), Color(0.0, 0.0, 0.0, 0.5))
-			draw_rect(Rect2(ab_rect.position.x + 16.0, ab_rect.position.y + 31.0, (ab_rect.size.x - 32.0) * spore_frac, 6.0), Color("9bd6ff"))
+		# Spore-smoke ability indicator (desktop keyboard layout; touch uses its own button).
+		if not game.touch_ui_active:
+			var spore_cd: float = game.spore_cooldown
+			var spore_ready: bool = spore_cd <= 0.001
+			var ability_col := Color("9be08a") if spore_ready else Color("9bd6ff")
+			var ab_rect := Rect2(24.0, 630.0, 248.0, 44.0)
+			draw_rect(ab_rect, Color(0.05, 0.09, 0.07, 0.90))
+			draw_rect(ab_rect, Color(ability_col.r, ability_col.g, ability_col.b, 0.65), false, 2.0)
+			var ab_title := "ДЫМ ИЗ СПОР: ГОТОВ" if spore_ready else "ДЫМ ИЗ СПОР: %d с" % int(ceil(spore_cd))
+			draw_string(font, Vector2(ab_rect.position.x, ab_rect.position.y + 21.0), ab_title, HORIZONTAL_ALIGNMENT_CENTER, ab_rect.size.x, 16, ability_col)
+			if spore_ready:
+				draw_string(font, Vector2(ab_rect.position.x, ab_rect.position.y + 38.0), "ПРОБЕЛ / Q — выпустить", HORIZONTAL_ALIGNMENT_CENTER, ab_rect.size.x, 12, Color(0.86, 0.92, 0.82, 0.78))
+			else:
+				var spore_frac: float = 1.0 - clampf(spore_cd / maxf(game.spore_cooldown_max, 0.01), 0.0, 1.0)
+				draw_rect(Rect2(ab_rect.position.x + 16.0, ab_rect.position.y + 31.0, ab_rect.size.x - 32.0, 6.0), Color(0.0, 0.0, 0.0, 0.5))
+				draw_rect(Rect2(ab_rect.position.x + 16.0, ab_rect.position.y + 31.0, (ab_rect.size.x - 32.0) * spore_frac, 6.0), Color("9bd6ff"))
 
 		if game.max_grab > 0.001:
 			var wrect := Rect2(W * 0.5 - 190.0, 574.0, 380.0, 40.0)
@@ -134,8 +135,11 @@ func _draw() -> void:
 				bar_col = Color("9bd6ff")
 			elif progress <= 0.001:
 				draw_arc(ring_center, 16.0, 0.0, TAU, 28, Color(1.0, 0.85, 0.48, 0.92), 2.5, true)
-				draw_string(font, Vector2(ring_center.x, ring_center.y + 6.0), "E", HORIZONTAL_ALIGNMENT_CENTER, 0.0, 18, Color("ffe9bd"))
-				prompt_text = "Удерживай E — освободить друга"
+				if game.touch_ui_active:
+					prompt_text = "Удерживай «СПАСТИ» — освободить друга"
+				else:
+					draw_string(font, Vector2(ring_center.x, ring_center.y + 6.0), "E", HORIZONTAL_ALIGNMENT_CENTER, 0.0, 18, Color("ffe9bd"))
+					prompt_text = "Удерживай E — освободить друга"
 			else:
 				draw_arc(ring_center, 16.0, 0.0, TAU, 28, Color(0.0, 0.0, 0.0, 0.45), 5.0, true)
 				draw_arc(ring_center, 16.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 28, Color("ffd166").lerp(Color("8fe08a"), progress), 5.0, true)
@@ -161,4 +165,7 @@ func _draw() -> void:
 
 	# Bottom hint strip.
 	draw_rect(Rect2(0.0, 686.0, W, 34.0), Color(0.05, 0.08, 0.07, 0.78))
-	draw_string(font, Vector2(0.0, 708.0), "WASD / стрелки — двигаться   •   E — спасти грибок   •   ПРОБЕЛ / Q — дым из спор   •   P — пауза   •   M — звук", HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(0.90, 0.92, 0.82, 0.86))
+	var hint_text := "WASD / стрелки — двигаться   •   E — спасти грибок   •   ПРОБЕЛ / Q — дым из спор   •   P — пауза   •   M — звук"
+	if game.touch_ui_active:
+		hint_text = "Джойстик слева — движение   •   «СПАСТИ» — удерживай у корзины   •   «ДЫМ» — оглушить грибника   •   Пауза — сверху справа"
+	draw_string(font, Vector2(0.0, 708.0), hint_text, HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(0.90, 0.92, 0.82, 0.86))

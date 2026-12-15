@@ -172,11 +172,14 @@ func _build_menu() -> void:
 	margin.add_theme_constant_override("margin_bottom", 13)
 	card.add_child(margin)
 
-	var controls_text := "WASD / стрелки — двигаться\nE (держать) — спасти грибок; передышка %d сек\nПРОБЕЛ / Q — дым из спор: оглушает грибника на %d сек (откат %d сек)\nГрибники собирают дикие грибы в свои корзины — не попадись и ты!\nКусты прячут, но шорох слышат • P / Esc — пауза • M — звук" % [
-		int(round(game.rescue_cooldown_max)),
-		int(round(game.spore_stun_duration)),
-		int(round(game.spore_cooldown_max)),
-	]
+	var rc := int(round(game.rescue_cooldown_max))
+	var stun_secs := int(round(game.spore_stun_duration))
+	var spore_secs := int(round(game.spore_cooldown_max))
+	var controls_text: String
+	if game.touch_ui_active:
+		controls_text = "Джойстик слева — движение\nКнопка «СПАСТИ» — удерживай у корзины; передышка %d сек\nКнопка «ДЫМ» — оглушает грибника на %d сек (откат %d сек)\nГрибники собирают дикие грибы в свои корзины — не попадись и ты!\nПауза — кнопка сверху справа • Звук — кнопка выше" % [rc, stun_secs, spore_secs]
+	else:
+		controls_text = "WASD / стрелки — двигаться\nE (держать) — спасти грибок; передышка %d сек\nПРОБЕЛ / Q — дым из спор: оглушает грибника на %d сек (откат %d сек)\nГрибники собирают дикие грибы в свои корзины — не попадись и ты!\nКусты прячут, но шорох слышат • P / Esc — пауза • M — звук" % [rc, stun_secs, spore_secs]
 	var controls := _make_label(controls_text, 15, Color(0.88, 0.92, 0.82, 0.92))
 	controls.add_theme_constant_override("line_spacing", 4)
 	margin.add_child(controls)

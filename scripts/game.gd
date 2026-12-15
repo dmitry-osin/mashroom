@@ -97,6 +97,9 @@ var mushroom
 var hud
 var menu
 var audio
+var touch
+var touch_ui_active := false
+var touch_rescue_held := false
 var gatherers: Array = []
 var baskets: Array = []
 var wild_mushrooms: Array = []
@@ -124,10 +127,22 @@ func _ready() -> void:
 	hud = $HUD/HUDView
 	menu = $Menu/MenuView
 	audio = $Audio
+	touch = $TouchControls/TouchView
 	hud.game = self
 	menu.set_game(self)
+	touch.set_game(self)
+	touch_ui_active = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	touch.set_active(touch_ui_active)
 	_spawn_world()
 	go_to_menu()
+
+
+func set_touch_ui_active(value: bool) -> void:
+	touch_ui_active = value
+	if touch != null:
+		touch.set_active(value)
+	if hud != null:
+		hud.queue_redraw()
 
 
 func _load_settings() -> void:
@@ -261,6 +276,9 @@ func _reset_entities() -> void:
 	total_friends = total_mushrooms
 	rescue_cooldown = 0.0
 	spore_cooldown = 0.0
+	touch_rescue_held = false
+	if touch != null:
+		touch.release_inputs()
 	nearest_basket = null
 	toast_text = ""
 	toast_time = 0.0
@@ -402,7 +420,7 @@ func _process(delta: float) -> void:
 
 func _update_rescue(delta: float) -> void:
 	nearest_basket = _find_nearby_basket()
-	var holding: bool = rescue_cooldown <= 0.0 and Input.is_key_pressed(KEY_E) and mushroom != null and not mushroom.is_moving
+	var holding: bool = rescue_cooldown <= 0.0 and (Input.is_key_pressed(KEY_E) or touch_rescue_held) and mushroom != null and not mushroom.is_moving
 	for b in baskets:
 		if b == null or b.mushroom_count <= 0:
 			continue
